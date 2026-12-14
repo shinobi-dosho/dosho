@@ -32,6 +32,7 @@ from typing import Any
 import click
 
 from dosho import images as _images
+from dosho._spack import spack
 
 _CARGO_DIR = Path(__file__).with_name("cargo")
 
@@ -301,6 +302,9 @@ def _render_dockerfile(
 @click.group()
 def main() -> None:
     """dosho tooling."""
+
+
+main.add_command(spack)
 
 
 def _inspection_dependency():

@@ -32,6 +32,15 @@ overrides that repoint one without editing ``dosho`` -- see
 .. automodule:: dosho.images
    :members:
 
+Environments
+------------
+
+Tools that run without a container, from Spack or from modules -- see
+:doc:`../concepts/environments` for how to make them.
+
+.. automodule:: dosho.environments
+   :members:
+
 Cab-authoring helper
 ------------------------
 

@@ -38,7 +38,8 @@ jobs:
             tests/test_validation.py tests/test_registry.py tests/test_documents.py \
             tests/test_import_is_shinobi_free.py tests/test_neutral_definitions.py \
             tests/test_cab_catalog.py tests/test_cli.py tests/test_images.py \
-            tests/test_image_publish_gate.py tests/test_image_publisher_cli.py tests/test_version.py
+            tests/test_image_publish_gate.py tests/test_image_publisher_cli.py tests/test_version.py \
+            tests/test_environments.py tests/test_spack.py
       - run: uv run --no-sync ruff check .
       - run: uv run --no-sync ruff format --check .
 

@@ -47,6 +47,10 @@ def test_importing_the_registry_loads_no_shinobi():
     assert _shinobi_modules_after_importing("dosho.registry") == 0
 
 
+def test_importing_environments_loads_no_shinobi():
+    assert _shinobi_modules_after_importing("dosho.environments") == 0
+
+
 def test_importing_the_image_manifest_loads_no_shinobi():
     assert _shinobi_modules_after_importing("dosho.images") == 0
 
