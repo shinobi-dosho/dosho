@@ -57,6 +57,8 @@ src/dosho/
   images.yaml      # image manifest; images.py exposes keys as constants
   cargo/           # Dockerfiles: shared pip/ template plus per-tool dirs
   cli.py           # dosho list/show/validate and dosho images
+  _spack.py        # dosho spack: environments for running without containers
+  environments.py  # reads those environments; used by frameworks
   _builder.py      # define_cab(), public API only
 tests/             # test_<tool>.py per port; test_documents.py,
                    # test_registry.py, test_dataset_contracts.py

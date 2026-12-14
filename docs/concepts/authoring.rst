@@ -398,6 +398,9 @@ A deployment can repoint any image without editing ``dosho``, via
 variables. Overrides are applied at import time, so set them *before* the
 process starts.
 
+An entry may also have a ``spack:`` block, for systems without containers. See
+:doc:`environments`.
+
 Registering a tool
 --------------------------------------------------
 

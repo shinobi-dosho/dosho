@@ -24,6 +24,9 @@
 #       dev:                          # optional: a `dosho images build --dev`
 #         package: "git+<repo>@main"  #   variant, i.e. the `build:` vars above
 #         # ...any build: var to override #   overlaid with these
+#       spack:                        # optional: for `dosho spack build`
+#         spec: "<package>@<version>" #   same version as `build:`, as the cab
+#                                     #   describes that one
 #       name: <repo>                   # optional; defaults to <KEY>.lower()
 #
 # Dev images (`dev:` above) exist for tools we develop against `main` rather
@@ -135,6 +138,8 @@ images:
       everybeam_version: "0.7.4"
       cmd: "wsclean --version"
       dockerfile: wsclean/Dockerfile
+    spack:
+      spec: "wsclean@3.6" # from the ska-sdp-spack repository
   # cubical 1.6.4 predates Python 3.10 (`from collections import Iterator` in
   # its own source) -- built on a dedicated era-correct Python 3.9 base, same
   # as the stimela2 image it replaces; see cargo/cubical/Dockerfile.

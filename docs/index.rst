@@ -56,6 +56,7 @@ For writing your own definitions, see :doc:`concepts/authoring`.
    concepts/validation
    concepts/read_only_access
    concepts/msv2_contracts
+   concepts/environments
 
 .. toctree::
    :maxdepth: 2
