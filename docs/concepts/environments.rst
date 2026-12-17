@@ -53,7 +53,10 @@ This works for tools that have a ``spack:`` block in ``images.yaml``:
 The version must be that of the image, as the cab describes that version.
 
 ``--site`` is a Spack configuration file for your cluster. Keep it with your
-deployment, as it is not part of Dosho. For example:
+deployment, as it is not part of Dosho. The recipes are in
+`dosho-spack <https://github.com/shinobi-dosho/dosho-spack>`_, whose README
+gives the version of Spack's own ``builtin`` that they are tested with. For
+example:
 
 .. code-block:: yaml
 
@@ -61,9 +64,10 @@ deployment, as it is not part of Dosho. For example:
       all:
         require: target=x86_64_v3
     repos:
-      ska-sdp-spack: /shared/ska-sdp-spack
+      dosho:
+        git: https://github.com/shinobi-dosho/dosho-spack.git
       builtin:
-        tag: v2026.10.0
+        tag: v2026.10.1
     config:
       install_tree:
         root: /shared/spack/store
