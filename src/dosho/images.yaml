@@ -139,7 +139,7 @@ images:
       cmd: "wsclean --version"
       dockerfile: wsclean/Dockerfile
     spack:
-      spec: "wsclean@3.6" # from the ska-sdp-spack repository
+      spec: "wsclean@3.6" # from the dosho-spack repository
   # cubical 1.6.4 predates Python 3.10 (`from collections import Iterator` in
   # its own source) -- built on a dedicated era-correct Python 3.9 base, same
   # as the stimela2 image it replaces; see cargo/cubical/Dockerfile.
