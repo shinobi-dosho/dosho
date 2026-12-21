@@ -50,7 +50,9 @@ jobs:
     permissions:
       contents: read
       actions: read
-      pull-requests: read
+      # A PR's conversation comments and their reactions are writes under
+      # pull-requests, not issues: with only issues: write the token gets a 403.
+      pull-requests: write
       issues: write
     outputs:
       sha: ${{ steps.gate.outputs.sha }}
@@ -205,6 +207,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       issues: write
+      pull-requests: write
     env:
       GH_TOKEN: ${{ github.token }}
       PR_NUMBER: ${{ github.event.issue.number }}
