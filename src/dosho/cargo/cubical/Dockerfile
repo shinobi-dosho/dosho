@@ -17,5 +17,15 @@ RUN python3 -m pip install --no-cache-dir --upgrade 'pip<26'
 RUN python3 -m pip install --no-cache-dir --no-compile "numpy<2" cubical=={package_version}
 # A real table operation catches a NumPy C API mismatch that import alone misses.
 RUN python3 -c 'from casacore.tables import table, maketabdesc, makescacoldesc; from tempfile import TemporaryDirectory; d=TemporaryDirectory(); p=d.name+"/smoke"; t=table(p, tabledesc=maketabdesc(makescacoldesc("x", 0.0)), nrow=1, readonly=False, ack=False); t.putcell("x", 0, 1.0); t.close(); t=table(p, ack=False); assert t.getcell("x", 0) == 1.0; t.close(); d.cleanup()'
+# CubiCal asks numba for its "safe" threading layer, which only TBB provides.
+# Without it CubiCal drops to 1 thread per solver worker. numba's tbbpool needs
+# libtbb.so.12 with TBB >= 2021.6; the pip wheel puts it in /usr/local/lib,
+# which ldconfig must index before numba can dlopen it. numba's aarch64 wheels
+# ship no tbbpool at all, so arm64 keeps CubiCal's 1-thread fallback.
+ARG TARGETARCH
+RUN if [ "$TARGETARCH" = "amd64" ]; then \
+        python3 -m pip install --no-cache-dir 'tbb==2021.13.1' && ldconfig \
+        && python3 -c "import numba, numpy as np; numba.config.THREADING_LAYER='safe'; f=numba.njit(parallel=True)(lambda a, b: a + b); f(np.arange(5), np.arange(5)); assert numba.threading_layer() == 'tbb', numba.threading_layer()"; \
+    fi
 RUN {cmd}
 CMD {cmd}
