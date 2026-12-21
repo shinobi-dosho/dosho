@@ -147,7 +147,7 @@ images:
     source: "https://github.com/ratt-ru/CubiCal"
     name: cubical
     build:
-      version: "1.6.4-multiarch2"
+      version: "1.6.4-multiarch3"
       platforms: [linux/amd64, linux/arm64]
       package_version: "1.6.4"
       python_version: "3.9"

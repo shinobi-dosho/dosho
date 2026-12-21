@@ -1975,7 +1975,7 @@ cubical
 CubiCal calibration package (https://github.com/ratt-ru/CubiCal)
 
 :Command: ``gocubical``
-:Image: ``ghcr.io/shinobi-dosho/cubical:1.6.4-multiarch2-d0.1.0`` (``CUBICAL`` 1.6.4-multiarch2, build)
+:Image: ``ghcr.io/shinobi-dosho/cubical:1.6.4-multiarch3-d0.1.0`` (``CUBICAL`` 1.6.4-multiarch3, build)
 :Source: https://github.com/ratt-ru/CubiCal
 
 **Inputs**
