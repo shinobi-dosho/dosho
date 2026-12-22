@@ -9,8 +9,13 @@
   families, images, `cab_index.yaml`, lookup.
 - [`docs/concepts/msv2_contracts.rst`](docs/concepts/msv2_contracts.rst) and
   `read_only_access.rst`: the strict MS set and its limits.
-- [Organisation conventions](https://github.com/shinobi-dosho/.github/blob/main/AGENTS.md)
-  and stimela-ninja's `AGENTS.md`. This file wins where they disagree.
+- [Stimela Ninja agent guidance](https://github.com/shinobi-dosho/stimela-ninja/blob/main/AGENTS.md)
+  for shared cab-boundary conventions.
+
+Read the [organisation-wide agent conventions](https://github.com/shinobi-dosho/.github/blob/main/AGENTS.md)
+before starting work. It covers worktree isolation, cross-repository references,
+context management, verification and attribution. Explicit repository-specific
+rules here take precedence.
 
 ## Core rule: cabs are data, not code
 
@@ -44,26 +49,10 @@ Shinobi owns framework types, wiring, execution, datasets and caches. Dosho
 (including `dosho.validation`, lookup, docs and catalogue generation) must
 never import Shinobi.
 
-## Repo layout
+## Finding code and tests
 
-```
-src/dosho/
-  cab_index.yaml   # registry: name -> document or module/symbol, attr, experimental
-  documents/       # one <name>.yaml per binary cab; image: is a manifest key
-  cabs/            # @dosho.pystep functions per tool family; __init__ resolves
-                   # every tool lazily via registry.get
-  registry.py      # get()/get_document()/list_cabs(); shinobi.cabs entry point
-  validation/      # schema compilation and argv formatting (dosho[validation])
-  images.yaml      # image manifest; images.py exposes keys as constants
-  cargo/           # Dockerfiles: shared pip/ template plus per-tool dirs
-  cli.py           # dosho list/show/validate and dosho images
-  _spack.py        # dosho spack: environments for running without containers
-  environments.py  # reads those environments; used by frameworks
-  _builder.py      # define_cab(), public API only
-tests/             # test_<tool>.py per port; test_documents.py,
-                   # test_registry.py, test_dataset_contracts.py
-docs/_ext/cab_catalog.py  # generates docs/reference/cabs.rst
-```
+Use `src/dosho/cab_index.yaml` to find the registered tool definitions and
+`src/dosho/images.yaml` for image definitions.
 
 A new tool touches its definition, `cab_index.yaml`, `cabs/__init__.py`'s
 `__all__`, a test, and the regenerated catalogue.
@@ -76,12 +65,6 @@ A new tool touches its definition, `cab_index.yaml`, `cabs/__init__.py`'s
   in the description that a maintainer must comment `/build-images` and the
   workflow must confirm publication before merge. Don't suggest merging
   before that reply, and never post the command yourself unless asked.
-- **Attribution.** Commits end with `Assisted-by: <LLM> <MODEL>` (e.g.
-  `Assisted-by: Claude Opus 5`), replacing any default `Co-authored-by:`
-  trailer for the assistant. PR descriptions carry no trailer, badge or
-  "Generated with" line.
-- **Review against the tree.** Verify a claim that something "doesn't exist"
-  or "is unused" against the repo, not just the diff.
 - **Temporary data** goes in a git-ignored directory in the worktree (e.g.
   `.work-cache/`), with `TMPDIR` and caches pointed there. Not `/tmp` or
   `/scratch` (`/tmp` shares Docker's filesystem). Clean up afterwards.
