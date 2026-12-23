@@ -134,6 +134,11 @@ keep using the original cab or any of its existing versions or image tags,
 pin your current or an earlier version of Stimela and Dosho. The old cab
 continues to resolve its Python 3.9 image in this release.
 
+When migrating a Stimela-classic recipe to the new container, its CubiCal
+``run.py`` needs an explicit ``sol-jones`` value, or the wrapper's parset-only
+fallback needs to use ``configparser.ConfigParser``. Python 3.12 removed the
+older ``SafeConfigParser`` name used by that fallback.
+
 Native qualification
 ~~~~~~~~~~~~~~~~~~~~
 
@@ -168,7 +173,9 @@ the sky models, and checks that gain products were written.
      python qualify_cubical_tbb.py input.ms qualification
 
 For ARM64 emulation, a four-antenna, two-time, two-channel fixture limits
-runtime. The packaged casacore measures data on that platform lacks the
+runtime. The qualification disables CubiCal memory logging because newer
+psutil can misidentify the emulated parent process as a reused PID. The
+packaged casacore measures data on that platform lacks the
 optional IERS Earth-axis tables, so casacore may report reduced precision
 for Earth orientation corrections; the leap-second table and real UTC
 parallactic-angle conversion are checked on both platforms.

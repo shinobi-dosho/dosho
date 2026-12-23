@@ -80,6 +80,9 @@ def predict(name: str, model: str, threads: str, *extra: str) -> np.ndarray:
         "5",
         "--log-boring",
         "1",
+        # Under QEMU psutil can misidentify the parent process as a reused PID.
+        "--log-memory",
+        "0",
         *extra,
     )
     assert list(Path(f"{name}.cc-out").glob("*-G-*.parmdb"))
