@@ -103,3 +103,12 @@ def test_pattern_cabs_kept_their_patterns():
         assert cab.input_patterns or cab.output_patterns, f"{name} lost its patterns"
     cubical = describe_cab(dosho.get("cubical"))
     assert any(pattern.matches("g1-solvable") is not None for pattern in cubical.input_patterns)
+
+
+def test_cubical_resolves_the_ddfacet_based_image():
+    cab = dosho.get("cubical")
+    assert C.cubical is cab
+    assert (
+        describe_cab(cab).image == "ghcr.io/shinobi-dosho/cubical:1.6.4-ddfacet1-multiarch-d0.1.0"
+    )
+    assert "cubical-tbb" not in dosho.list_cabs()

@@ -1,0 +1,134 @@
+--- a/cubical/database/pickled_db.py
++++ b/cubical/database/pickled_db.py
+@@ -13,7 +13,8 @@
+ from cubical.tools import logger, ModColor
+ log = logger.getLogger("param_db")
+ import time
+-from collections import OrderedDict, Iterator
++from collections import OrderedDict
++from collections.abc import Iterator
+ 
+ from cubical.database.parameter import Parameter, _Record
+ from .iface_database import iface_database
+--- a/cubical/tools/dtype_checks.py
++++ b/cubical/tools/dtype_checks.py
+@@ -10,7 +10,7 @@
+     elif isinstance(v, list):
+         return all(map(lambda x: isinstance(x, (int, long, bool)), v))
+     elif isinstance(v, np.ndarray):
+-        return v.dtype in [np.int, np.int16, np.int32, np.int64, np.int8,
++        return v.dtype in [int, np.int16, np.int32, np.int64, np.int8,
+                            np.int_, np.intc, np.integer, np.bool, int, long]
+     else:
+         return False
+@@ -21,6 +21,6 @@
+     elif isinstance(v, list):
+         return all(map(lambda x: isinstance(x, float), v))
+     elif isinstance(v, np.ndarray):
+-        return v.dtype in [np.float, np.float_, np.float64, np.float16, np.float32, np.double]
++        return v.dtype in [float, np.float64, np.float16, np.float32, np.double]
+     else:
+         return False
+\ No newline at end of file
+--- a/cubical/degridder/geometry.py
++++ b/cubical/degridder/geometry.py
+@@ -205,7 +205,7 @@
+ 
+         # now count the number of times a pixel is painted onto
+         unique_pxls_flatten, paint_count = np.unique(allmasks_flatten, return_counts=True)
+-        paint_count = paint_count.astype(np.float)
++        paint_count = paint_count.astype(float)
+         
+         if only_overlapped_regions:
+             sel = paint_count > 1
+@@ -400,7 +400,7 @@
+             raise TypeError("Mask must be list")
+         if not (hasattr(mask, "__len__") and (len(mask) == 0 or (hasattr(mask[0], "__len__") and len(mask[0]) == 2))):
+             raise TypeError("Mask must be a sparse mask of 2 element values")
+-        if mask == []:
++        if len(mask) == 0:
+             self._mask = []
+         else:
+             lines = np.hstack([self.corners, np.roll(self.corners, -1, axis=0)])
+--- a/cubical/degridder/DicoSourceProvider.py
++++ b/cubical/degridder/DicoSourceProvider.py
+@@ -5,7 +5,7 @@
+ except ImportError:
+     raise ImportError("Cannot import DDFacet")
+ 
+-from regions import DS9Parser
++from regions import Regions, PolygonPixelRegion
+ import numpy as np
+ from .geometry import BoundingConvexHull, BoundingBox, BoundingBoxFactory
+ from cubical.tools import logger, ModColor
+@@ -105,14 +105,13 @@
+         """
+         clusters = []
+         if fn is not None: # dde case
+-            with open(fn) as f:
+-                parser = DS9Parser(f.read())
+-                for regi, reg in enumerate(parser.shapes):
+-                    coords = list(map(int, [c.value for c in reg.coord]))
+-                    assert len(coords) % 2 == 0, "Number of region coords must be multiple of 2-tuple"
+-                    coords = np.array(coords).reshape([len(coords) // 2, 2])
+-                    clusters.append(BoundingConvexHull(coords,
+-                                                       name="DDE_REG{0:d}".format(regi + 1)))
++            for regi, reg in enumerate(Regions.read(fn, format="ds9")):
++                if not isinstance(reg, PolygonPixelRegion):
++                    raise ValueError("Expected a DS9 image-coordinate polygon")
++                # Both the old DS9Parser and Regions convert to zero-based pixels.
++                coords = np.column_stack((reg.vertices.x, reg.vertices.y)).astype(int)
++                clusters.append(BoundingConvexHull(coords,
++                                                   name="DDE_REG{0:d}".format(regi + 1)))
+         else: # die case
+             clusters = [BoundingBox(0,
+                                     self.__nx - 1,
+--- a/cubical/degridder/DDFacetSim.py
++++ b/cubical/degridder/DDFacetSim.py
+@@ -62,7 +62,7 @@
+     CFs_dict = CFs_dict.instantiate()
+     gmach = ClassDDEGridMachine.ClassDDEGridMachine(GD,
+                 ChanFreq = freqs,
+-                Npix = npix,
++                NpixIn = npix,
+                 lmShift = lmShift,
+                 IDFacet = dir_CFs[dname][subregion_index],
+                 SpheNorm = False, # Depricated, set ImToGrid True in .get!!
+@@ -172,6 +172,8 @@
+             with a completely empty band somewhere in the middle
+             if we have spws that are separated in frequency
+         """
++        if nbands == 0:
++            return vis_freqs.copy(), list(range(len(vis_freqs)))
+         band_frequencies = np.linspace(np.min(vis_freqs), np.max(vis_freqs), nbands)
+         def find_nearest(array, value):
+             idx = np.searchsorted(array, value, side="left")
+@@ -494,7 +496,7 @@
+                         subregion_index,
+                         np.array([l, m]),
+                         dname,
+-                        dh.degrid_opts["NDegridBand"],
++                        len(band_frequencies),
+                         DataCorrelationFormat,
+                         self.__degridding_semaphores,
+                         src.get_direction_npix(subregion_index=subregion_index),
+@@ -531,7 +533,7 @@
+                             np.deg2rad(src.get_direction_pxoffset(subregion_index=subregion_index) * 
+                                        src.pixel_scale / 3600.0),
+                             dname,
+-                            dh.degrid_opts["NDegridBand"],
++                            len(band_frequencies),
+                             DataCorrelationFormat,
+                             self.__degridding_semaphores,
+                             src.get_direction_npix(subregion_index=subregion_index),
+--- a/DDFacet/Imager/ModCF.py
++++ b/DDFacet/Imager/ModCF.py
+@@ -510,7 +510,7 @@
+                     Sups[0] += 1
+             dummy, dymmy, ThisSphe = self.SpheM.MakeSphe(Sups[0],Sups[0])
+             W = np.abs(ThisSphe)
+-            zW = ZeroPad(W, outshape=W.shape[0]*self.OverS)
++            zW = ZeroPad(W, outshape=tuple(n*self.OverS for n in W.shape))
+             zWconj = np.conj(zW)
+             fzW = fft2(zW)
+             fzWconj = fft2(zWconj)
