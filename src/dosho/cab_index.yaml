@@ -64,10 +64,6 @@ cabs:
   cubical:
     attr: cubical
     document: cubical.yaml
-    deprecated: This cab will soon be replaced by cubical-tbb. To keep using cubical or any of its existing versions or image tags, pin your current or an earlier version of Stimela and Dosho.
-  cubical-tbb:
-    attr: cubical_tbb
-    document: cubical-tbb.yaml
   cvel:
     attr: cvel
     module: dosho.cabs.casatasks

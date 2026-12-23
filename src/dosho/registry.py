@@ -25,7 +25,7 @@ def _index() -> dict[str, dict[str, Any]]:
 
     Read from a file rather than derived from `dosho.cabs.__all__`, which
     would import every cab in the repo and its optional schema dependencies. Everything on this side of the module -- `list_cabs`,
-    `get_document`, the cab status warnings -- stays usable by a consumer
+    `get_document`, the experimental warning -- stays usable by a consumer
     that wants dosho's definitions without the framework that runs them.
 
     Add or update entries in `cab_index.yaml` alongside tool definitions.
@@ -67,7 +67,6 @@ def get_document(name: str) -> tuple[str, str]:
     if "document" not in entry:
         raise KeyError(name)
     _warn_if_experimental(name)
-    _warn_if_deprecated(name)
     return "dosho-cab-v1", (_DOCUMENT_DIR / entry["document"]).read_text()
 
 
@@ -91,7 +90,6 @@ def loader_options() -> dict[str, Any]:
 
 
 _warned_experimental: set[str] = set()
-_warned_deprecated: set[str] = set()
 
 
 def _warn_if_experimental(name: str) -> None:
@@ -121,25 +119,12 @@ def _warn_if_experimental(name: str) -> None:
     )
 
 
-def _warn_if_deprecated(name: str) -> None:
-    """Warn users once when resolving a cab scheduled for replacement."""
-    reason = _index().get(name, {}).get("deprecated")
-    if reason is None or name in _warned_deprecated:
-        return
-    _warned_deprecated.add(name)
-    warnings.warn(
-        f"dosho cab '{name}' is DEPRECATED: {reason}",
-        FutureWarning,
-        stacklevel=3,
-    )
-
-
 def get(name: str) -> Any:
     """Resolve a cab/pystep by name. Raises `KeyError` if `name` isn't
     one of this repo's entries -- the contract `shinobi.cabs.get` relies
     on to fall through to the next installed provider.
 
-    Warns (once per name) if the cab is marked experimental or deprecated -- see
+    Warns (once per name) if the cab is marked experimental -- see
     the generated index.
     """
     entry = _index()[name]
@@ -147,7 +132,6 @@ def get(name: str) -> Any:
     # cab should not depend on whether someone else already built it. The
     # once-per-name guard lives in the warning itself.
     _warn_if_experimental(name)
-    _warn_if_deprecated(name)
     if "document" in entry:
         # Cached, so a name resolves to one object however it is reached --
         # `dosho.get("wsclean")` and `dosho.cabs.wsclean` included. These were

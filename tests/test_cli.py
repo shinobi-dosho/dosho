@@ -143,31 +143,25 @@ def test_build_plan_changed_base_rebuilds_base_and_all_dependents():
 
 
 def test_ddfacet_multiarch_build_precedes_dependents():
-    assert _plan("src/dosho/cargo/ddfacet/Dockerfile") == {
-        "bases": ["DDFACET"],
-        "tools": ["CUBICAL_TBB", "KILLMS"],
-    }
+    plan = _plan("src/dosho/cargo/ddfacet/Dockerfile")
+    assert plan["bases"] == ["DDFACET"]
+    assert {"CUBICAL", "KILLMS"} <= set(plan["tools"])
     assert _plan("src/dosho/cargo/killms/Dockerfile") == {"bases": [], "tools": ["KILLMS"]}
-    for key in ("DDFACET", "CUBICAL_TBB", "KILLMS"):
+    for key in ("DDFACET", "CUBICAL", "KILLMS"):
         assert _images.manifest["images"][key]["build"]["platforms"] == [
             "linux/amd64",
             "linux/arm64",
         ]
 
 
-def test_cubical_tbb_build_is_independent_of_legacy_image():
-    assert _plan("src/dosho/cargo/cubical-tbb/compat.patch") == {
-        "bases": [],
-        "tools": ["CUBICAL_TBB"],
-    }
-    assert _plan("src/dosho/cargo/cubical/Dockerfile") == {
-        "bases": [],
-        "tools": ["CUBICAL"],
-    }
-    result = CliRunner().invoke(cli.main, ["images", "build", "CUBICAL_TBB", "--dry-run"])
+def test_cubical_build_uses_the_ddfacet_prediction_stack():
+    plan = _plan("src/dosho/cargo/cubical/compat.patch")
+    assert plan["bases"] == []
+    assert "CUBICAL" in plan["tools"]
+    result = CliRunner().invoke(cli.main, ["images", "build", "CUBICAL", "--dry-run"])
     assert result.exit_code == 0, result.output
     assert "FROM ghcr.io/shinobi-dosho/ddfacet:1.0.0.0-multiarch-d0.1.0" in result.output
-    assert "cubical-tbb:1.6.4-ddfacet1-multiarch-d0.1.0" in result.output
+    assert "cubical:1.6.4-ddfacet1-multiarch-d0.1.0" in result.output
     assert "cubical==1.6.4" in result.output
 
 

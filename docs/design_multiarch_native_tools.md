@@ -46,8 +46,9 @@ build would be. The current cab runs the command-line executable.
 
 ## Other native stacks
 
-The original CubiCal image uses Python 3.9 (and compiles SharedArray), while
-`cubical-tbb` inherits the DDFacet Python 3.12 stack with compatibility fixes.
+The old CubiCal image used Python 3.9 (and compiled SharedArray), while
+the current CubiCal image inherits the DDFacet Python 3.12 stack with
+compatibility fixes.
 Ragavi needs Python 3.6. DDFacet and killMS share a larger C++/Python dependency
 stack and remain their own later milestone. CASA tasks are already in their
 separate source-built image. This group contains the remaining standalone

@@ -1,6 +1,0 @@
-_include: (dosho)documents/cubical.yaml
-cabs:
-  cubical-tbb:
-    _use: cabs.cubical
-    image: CUBICAL_TBB
-    info: CubiCal calibration with DDFacet and Montblanc prediction and TBB threading on amd64.

@@ -55,17 +55,3 @@ def test_provider_documents_negotiate_the_compiler_contract():
     dialect, text = registry.get_document(name)
     assert dialect == "dosho-cab-v1"
     assert text
-
-
-@pytest.mark.parametrize("lookup", [registry.get, registry.get_document])
-def test_cubical_deprecation_warns_once_and_does_not_apply_to_successor(lookup, monkeypatch):
-    import warnings
-
-    monkeypatch.setattr(registry, "_warned_deprecated", set())
-    with pytest.warns(FutureWarning, match="cubical-tbb.*pin.*Stimela"):
-        lookup("cubical")
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        lookup("cubical")
-        lookup("cubical-tbb")
-    assert not caught

@@ -140,20 +140,19 @@ images:
       dockerfile: wsclean/Dockerfile
     spack:
       spec: "wsclean@3.6" # from the dosho-spack repository
-  # cubical 1.6.4 predates Python 3.10 (`from collections import Iterator` in
-  # its own source) -- built on a dedicated era-correct Python 3.9 base, same
-  # as the stimela2 image it replaces; see cargo/cubical/Dockerfile.
+  # CubiCal 1.6.4 with DDFacet/Montblanc prediction, measures data and TBB
+  # threading on amd64. The previous Python 3.9 image tag remains published.
   CUBICAL:
     source: "https://github.com/ratt-ru/CubiCal"
     name: cubical
     build:
-      version: "1.6.4-multiarch3"
+      version: "1.6.4-ddfacet1-multiarch"
+      base: DDFACET
       platforms: [linux/amd64, linux/arm64]
       package_version: "1.6.4"
-      python_version: "3.9"
       cmd: "gocubical --help"
       dockerfile: cubical/Dockerfile
-  # Opt-in DDFacet/Montblanc stack for CubiCal; the legacy cab keeps its image.
+  # Temporary image name retained during migration of the published candidate.
   CUBICAL_TBB:
     source: "https://github.com/ratt-ru/CubiCal"
     name: cubical-tbb
@@ -163,7 +162,7 @@ images:
       platforms: [linux/amd64, linux/arm64]
       package_version: "1.6.4"
       cmd: "gocubical --help"
-      dockerfile: cubical-tbb/Dockerfile
+      dockerfile: cubical/Dockerfile
   QUARTICAL:
     source: "https://github.com/ratt-ru/QuartiCal"
     name: quartical

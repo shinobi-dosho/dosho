@@ -122,17 +122,12 @@ go to ``out-dir``, not into the MS. The MS comes back as the ``data_ms``
 output, named like the input it echoes. Wire downstream steps to
 ``calibrate.data_ms``.
 
-The ``cubical-tbb`` cab exposes the same inputs, outputs and MS contract,
-with a separate image based on DDFacet 1.0.0.0. It supports CPU Montblanc
+The CubiCal image is based on DDFacet 1.0.0.0 and supports CPU Montblanc
 sky-model prediction, DDFacet DicoModel prediction and TBB solver threading
 on AMD64. ARM64 uses CubiCal's single-thread solver fallback when Numba has
 no TBB threading backend. Both use the Ubuntu casacore measures data for
-leap seconds.
-
-``cubical`` is deprecated and will soon be replaced by ``cubical-tbb``. To
-keep using the original cab or any of its existing versions or image tags,
-pin your current or an earlier version of Stimela and Dosho. The old cab
-continues to resolve its Python 3.9 image in this release.
+leap seconds. Existing image tags such as ``1.6.4-multiarch3-d0.1.0`` remain
+available for deployments that pin them.
 
 When migrating a Stimela-classic recipe to the new container, its CubiCal
 ``run.py`` needs an explicit ``sol-jones`` value, or the wrapper's parset-only
@@ -157,7 +152,7 @@ for the candidate image on an ARM64 host or with QEMU available.
      --starttime 2024-03-14T06:15:10 --ntime 4 --nchan 8 \
      --correlations XX,XY,YX,YY --nworkers 1 input.ms
 
-Copy ``scripts/qualify_cubical_tbb.py`` from the Dosho checkout into the
+Copy ``scripts/qualify_cubical.py`` from the Dosho checkout into the
 working directory. The script creates a new directory for its MS copies,
 calibration products and logs. It seeds a point source, runs both prediction
 engines with parallactic-angle rotation, checks visibility amplitudes against
@@ -169,8 +164,8 @@ the sky models, and checks that gain products were written.
      -e HOME=/work -e NUMBA_CACHE_DIR=/work/numba -e OPENBLAS_NUM_THREADS=1 \
      -e OMP_NUM_THREADS=2 -e TF_NUM_INTRAOP_THREADS=2 -e TF_NUM_INTEROP_THREADS=2 \
      -v "$PWD:/work" -w /work \
-     ghcr.io/shinobi-dosho/cubical-tbb:1.6.4-ddfacet1-multiarch-d0.1.0 \
-     python qualify_cubical_tbb.py input.ms qualification
+     ghcr.io/shinobi-dosho/cubical:1.6.4-ddfacet1-multiarch-d0.1.0 \
+     python qualify_cubical.py input.ms qualification
 
 For ARM64 emulation, a four-antenna, two-time, two-channel fixture limits
 runtime. The qualification disables CubiCal memory logging because newer

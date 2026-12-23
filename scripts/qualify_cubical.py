@@ -1,4 +1,4 @@
-"""Run inside the CubiCal-TBB image on a small simulated full-polarization MS.
+"""Run inside the DDFacet-based CubiCal image on a small simulated full-polarization MS.
 
 The supplied MS is copied into a new working directory before any changes.
 See docs/concepts/msv2_contracts.rst for the fixture and Docker invocation.

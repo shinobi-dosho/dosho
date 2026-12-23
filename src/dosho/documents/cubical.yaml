@@ -2,9 +2,7 @@ cabs:
   cubical:
     command: gocubical
     image: CUBICAL
-    info: >-
-      DEPRECATED: This cab will soon be replaced by cubical-tbb. To keep using cubical or any of its existing versions or image tags, pin your current or an earlier version of Stimela and Dosho.
-      CubiCal calibration package (https://github.com/ratt-ru/CubiCal)
+    info: CubiCal calibration package (https://github.com/ratt-ru/CubiCal)
     policies:
       explicit_true: true
     dataset_accesses:

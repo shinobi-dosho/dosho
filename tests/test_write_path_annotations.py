@@ -197,7 +197,6 @@ NOT_DESTINATIONS = {
             ("chgcentre", "ms"),
             ("crystalball", "ms"),
             ("cubical", "data_ms"),
-            ("cubical-tbb", "data_ms"),
             ("flagms", "ms"),
             ("msutils-addcol", "ms"),
             ("msutils-addnoise", "ms"),
