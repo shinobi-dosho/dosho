@@ -142,17 +142,33 @@ def test_build_plan_changed_base_rebuilds_base_and_all_dependents():
     assert "CASA6" not in plan["tools"]
 
 
-def test_ddfacet_multiarch_build_precedes_killms():
+def test_ddfacet_multiarch_build_precedes_dependents():
     assert _plan("src/dosho/cargo/ddfacet/Dockerfile") == {
         "bases": ["DDFACET"],
-        "tools": ["KILLMS"],
+        "tools": ["CUBICAL_TBB", "KILLMS"],
     }
     assert _plan("src/dosho/cargo/killms/Dockerfile") == {"bases": [], "tools": ["KILLMS"]}
-    for key in ("DDFACET", "KILLMS"):
+    for key in ("DDFACET", "CUBICAL_TBB", "KILLMS"):
         assert _images.manifest["images"][key]["build"]["platforms"] == [
             "linux/amd64",
             "linux/arm64",
         ]
+
+
+def test_cubical_tbb_build_is_independent_of_legacy_image():
+    assert _plan("src/dosho/cargo/cubical-tbb/compat.patch") == {
+        "bases": [],
+        "tools": ["CUBICAL_TBB"],
+    }
+    assert _plan("src/dosho/cargo/cubical/Dockerfile") == {
+        "bases": [],
+        "tools": ["CUBICAL"],
+    }
+    result = CliRunner().invoke(cli.main, ["images", "build", "CUBICAL_TBB", "--dry-run"])
+    assert result.exit_code == 0, result.output
+    assert "FROM ghcr.io/shinobi-dosho/ddfacet:1.0.0.0-multiarch-d0.1.0" in result.output
+    assert "cubical-tbb:1.6.4-ddfacet1-multiarch-d0.1.0" in result.output
+    assert "cubical==1.6.4" in result.output
 
 
 def test_build_plan_changed_context_file_selects_its_image():

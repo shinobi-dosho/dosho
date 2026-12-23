@@ -105,6 +105,7 @@ CONTRACTS: dict[str, list[DatasetAccess]] = {
     # Whole dataset like wsclean: the output, model and weight columns, the
     # BITFLAG insertion and FLAG/FLAG_ROW saving all depend on options.
     "cubical": [DatasetAccess(field="data_ms", mode="write", allow_schema_change=True)],
+    "cubical-tbb": [DatasetAccess(field="data_ms", mode="write", allow_schema_change=True)],
 }
 
 # Neutral CASA signatures deliberately retain ordinary Path annotations; explicit

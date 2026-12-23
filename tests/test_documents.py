@@ -103,3 +103,16 @@ def test_pattern_cabs_kept_their_patterns():
         assert cab.input_patterns or cab.output_patterns, f"{name} lost its patterns"
     cubical = describe_cab(dosho.get("cubical"))
     assert any(pattern.matches("g1-solvable") is not None for pattern in cubical.input_patterns)
+
+
+def test_cubical_tbb_reuses_the_legacy_schema_with_a_separate_image():
+    legacy = dosho.get("cubical")
+    tbb = dosho.get("cubical-tbb")
+    assert C.cubical_tbb is tbb
+    assert describe_cab(legacy).image == "ghcr.io/shinobi-dosho/cubical:1.6.4-multiarch3-d0.1.0"
+    assert describe_cab(tbb).image == (
+        "ghcr.io/shinobi-dosho/cubical-tbb:1.6.4-ddfacet1-multiarch-d0.1.0"
+    )
+    assert {k: v for k, v in legacy.document.items() if k not in ("image", "info")} == {
+        k: v for k, v in tbb.document.items() if k not in ("image", "info")
+    }

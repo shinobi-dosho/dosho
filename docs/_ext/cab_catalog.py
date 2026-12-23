@@ -93,12 +93,13 @@ def _generate(app: Any) -> None:
     ]
 
     for name in sorted(registry.list_cabs()):
-        # `registry.get` warns for an experimental cab, which is right for a
+        # `registry.get` warns for an experimental or deprecated cab, which is right for a
         # caller about to *run* one and pure noise for a catalog that renders
         # every cab in the repo -- the marker reaches the page anyway, via the
-        # `EXPERIMENTAL:` prefix `define_cab` puts on the cab's own `info`.
+        # status prefix on the cab's own `info`.
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", UserWarning)
+            warnings.simplefilter("ignore", FutureWarning)
             obj = _schema_obj(registry.get(name))
         ref = getattr(obj, "image", None)
         meta = img_index.get(ref)

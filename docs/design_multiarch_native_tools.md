@@ -46,8 +46,9 @@ build would be. The current cab runs the command-line executable.
 
 ## Other native stacks
 
-CubiCal compiles SharedArray but needs its older Python 3.9 image; ragavi
-needs Python 3.6. DDFacet and killMS share a larger C++/Python dependency
+The original CubiCal image uses Python 3.9 (and compiles SharedArray), while
+`cubical-tbb` inherits the DDFacet Python 3.12 stack with compatibility fixes.
+Ragavi needs Python 3.6. DDFacet and killMS share a larger C++/Python dependency
 stack and remain their own later milestone. CASA tasks are already in their
 separate source-built image. This group contains the remaining standalone
 native executables in the current cab catalog; `wsclean-mp` has no dosho cab

@@ -53,6 +53,7 @@ __all__ = [
     "copycol",
     "crystalball",
     "cubical",
+    "cubical_tbb",
     "cvel",
     "cvel2",
     "ddfacet",

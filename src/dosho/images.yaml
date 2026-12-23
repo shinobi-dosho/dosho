@@ -153,6 +153,17 @@ images:
       python_version: "3.9"
       cmd: "gocubical --help"
       dockerfile: cubical/Dockerfile
+  # Opt-in DDFacet/Montblanc stack for CubiCal; the legacy cab keeps its image.
+  CUBICAL_TBB:
+    source: "https://github.com/ratt-ru/CubiCal"
+    name: cubical-tbb
+    build:
+      version: "1.6.4-ddfacet1-multiarch"
+      base: DDFACET
+      platforms: [linux/amd64, linux/arm64]
+      package_version: "1.6.4"
+      cmd: "gocubical --help"
+      dockerfile: cubical-tbb/Dockerfile
   QUARTICAL:
     source: "https://github.com/ratt-ru/QuartiCal"
     name: quartical
