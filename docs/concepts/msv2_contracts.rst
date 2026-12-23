@@ -174,7 +174,9 @@ the sky models, and checks that gain products were written.
 
 For ARM64 emulation, a four-antenna, two-time, two-channel fixture limits
 runtime. The qualification disables CubiCal memory logging because newer
-psutil can misidentify the emulated parent process as a reused PID. The
+psutil can misidentify the emulated parent process as a reused PID. On
+ARM64, use ``--threads 1``; the script gives Montblanc a dedicated I/O worker
+so it can run two OpenMP threads independently of the solver fallback. The
 packaged casacore measures data on that platform lacks the
 optional IERS Earth-axis tables, so casacore may report reduced precision
 for Earth orientation corrections; the leap-second table and real UTC

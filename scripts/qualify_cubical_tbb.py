@@ -6,6 +6,7 @@ See docs/concepts/msv2_contracts.rst for the fixture and Docker invocation.
 
 import argparse
 import os
+import platform
 import shutil
 import subprocess
 from pathlib import Path
@@ -41,7 +42,9 @@ def prepare_ms(source: Path) -> None:
             ms.putcol(name, np.ones_like(ms.getcol(name)))
 
 
-def predict(name: str, model: str, threads: str, *extra: str) -> np.ndarray:
+def predict(
+    name: str, model: str, threads: str, *extra: str, io_worker: bool = False
+) -> np.ndarray:
     ms_path = f"{name}.ms"
     shutil.copytree("input.ms", ms_path)
     run(
@@ -61,9 +64,9 @@ def predict(name: str, model: str, threads: str, *extra: str) -> np.ndarray:
         "--out-casa-gaintables",
         "0",
         "--dist-ncpu",
-        "0",
+        "2" if io_worker else "0",
         "--dist-nworker",
-        "0",
+        "1" if io_worker else "0",
         "--dist-nthread",
         threads,
         "--dist-pin",
@@ -111,6 +114,8 @@ def main() -> None:
         "2",
         "--montblanc-mem-budget",
         "128",
+        # Keep Montblanc's OpenMP threads independent of the ARM64 solver fallback.
+        io_worker=platform.machine() == "aarch64" or args.threads == "1",
     )
     np.testing.assert_allclose(np.abs(predicted[..., [0, 3]]), 1, atol=1e-3)
     np.testing.assert_allclose(np.abs(predicted[..., 1:3]), 0, atol=1e-3)
