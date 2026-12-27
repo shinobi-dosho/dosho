@@ -578,9 +578,10 @@ optional-paths:
     assert "a" in readonly_path_fields(cab.inputs_model, cab.field_meta)
 
 
-def test_optional_msv4_is_still_reserved():
-    with pytest.raises(CabLoadError, match="MSv4"):
-        _load(
-            "reserved",
-            "reserved:\n  command: tool\n  inputs:\n    ms: {dtype: 'Optional[MSv4]'}\n",
-        )
+def test_optional_msv4_retains_its_dataset_declaration():
+    cab = _load(
+        "visibility",
+        "visibility:\n  command: tool\n  inputs:\n    ms: {dtype: 'Optional[MSv4]'}\n",
+    )
+    assert dataset_declarations(cab.inputs_model)["ms"].kind is DatasetKind.MEASUREMENT_SET_V4
+    assert "ms" in path_fields(cab.inputs_model)
