@@ -11,7 +11,7 @@ An experimental cab still runs, and runs correctly in the common case. What it
 does not carry is a promise that every execution *mode* is covered. The marker
 shows up in three places:
 
-* ``ninja cabs list`` / ``ninja cabs show`` and the :doc:`cab catalog <cabs>`,
+* ``sninja cabs list`` / ``sninja cabs show`` and the :doc:`cab catalog <cabs>`,
   where the cab's description begins with ``EXPERIMENTAL:``;
 * a ``UserWarning`` the first time the name is resolved, quoting the reason and
   the unsupported modes;
@@ -21,7 +21,7 @@ The warning fires once per name per process, from :func:`dosho.get` -- and so
 also from a direct ``from dosho.cabs import ddfacet``, which resolves through
 the same function. It is a ``UserWarning``, so ``python -W ignore::UserWarning``
 or a :class:`warnings.catch_warnings` block silences it; the reason is carried on
-the cab's own ``info`` as well, which is what reaches ``ninja cabs show`` and the
+the cab's own ``info`` as well, which is what reaches ``sninja cabs show`` and the
 catalog.
 
 Why a tool ends up here

@@ -9,7 +9,7 @@
   families, images, `cab_index.yaml`, lookup.
 - [`docs/concepts/msv2_contracts.rst`](docs/concepts/msv2_contracts.rst) and
   `read_only_access.rst`: the strict MS set and its limits.
-- [Stimela Ninja agent guidance](https://github.com/shinobi-dosho/stimela-ninja/blob/main/AGENTS.md)
+- [Stimela Ninja agent guidance](https://github.com/shinobi-dosho/sninja/blob/main/AGENTS.md)
   for shared cab-boundary conventions.
 
 Read the [organisation-wide agent conventions](https://github.com/shinobi-dosho/.github/blob/main/AGENTS.md)

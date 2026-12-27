@@ -99,7 +99,7 @@ napoleon_numpy_docstring = True
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
     "pydantic": ("https://docs.pydantic.dev/latest/", None),
-    "shinobi": ("https://stimela-ninja.readthedocs.io/en/latest/", None),
+    "shinobi": ("https://sninja.readthedocs.io/en/latest/", None),
 }
 
 # -- HTML output -------------------------------------------------------------

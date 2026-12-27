@@ -4,7 +4,7 @@
 
 **Dosho** provides ready-made tool definitions for radio astronomy pipelines,
 including WSClean, CASA tasks, CubiCal, QuartiCal and AOFlagger.
-Use them with [Stimela Ninja](https://stimela-ninja.readthedocs.io/)
+Use them with [Stimela Ninja](https://sninja.readthedocs.io/)
 to build a pipeline without describing each tool's command-line options yourself.
 
 Each definition is called a **cab**. It describes a tool's inputs, outputs
@@ -19,9 +19,9 @@ To use the tools in a pipeline, install Stimela Ninja. It includes Dosho.
 You need Python 3.11 or newer:
 
 ```bash
-pip install "stimela-ninja>=0.2.0b1"
-ninja cabs list
-ninja cabs show wsclean
+pip install "sninja>=1.0.0b1"
+sninja cabs list
+sninja cabs show wsclean
 ```
 
 These commands list available tools and show WSClean's parameters; they do
@@ -47,7 +47,7 @@ a complete example.
 To inspect definitions with Dosho alone:
 
 ```bash
-pip install "dosho[validation]>=0.2.0b2"
+pip install "dosho[validation]>=1.0.0b1"
 dosho list
 dosho show wsclean
 dosho validate my-cabs.yaml

@@ -182,7 +182,7 @@ Run the example
 
 Use a Python 3.11 driver and install Shinobi with its MS and FITS inspectors::
 
-    pip install "stimela-ninja[ms,fits]>=0.2.0b1"
+    pip install "sninja[ms,fits]>=1.0.0b1"
 
 See :doc:`../installation` for installation options. The qualified container
 boundary is Simms 3.0.2, tricolour 0.2.1, MSUtils 3.1.0 and WSClean 3.6/IDG,

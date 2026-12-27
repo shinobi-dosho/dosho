@@ -210,7 +210,7 @@ all concurrent access during history mutation. ``msutils-flags-delete`` uses
 the same ownership rule. ``cache: false`` ensures each
 invocation executes its requested history change. See shinobi's
 `datasets documentation
-<https://stimela-ninja.readthedocs.io/en/latest/concepts/datasets.html>`_
+<https://sninja.readthedocs.io/en/latest/concepts/datasets.html>`_
 for the modes, the planner and the execution routes that support them.
 
 Choices and CLI abbreviations
@@ -222,7 +222,7 @@ A parameter can also carry ``choices`` and ``abbreviation``:
   ``typing.Literal[*choices]``, so an out-of-set value fails real pydantic
   validation rather than only being documented in ``info`` text. Every
   field default must be a member of the set (or ``None``).
-* ``abbreviation`` attaches a hint so ``ninja run`` can offer a
+* ``abbreviation`` attaches a hint so ``sninja run`` can offer a
   single-dash short alias (``--long-flag/-xy``) alongside the generated
   long flag. It never changes the argv the tool itself receives -- that
   still uses ``nom_de_guerre``.
