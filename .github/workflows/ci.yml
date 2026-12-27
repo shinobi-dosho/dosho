@@ -69,7 +69,7 @@ jobs:
       - name: Check out Shinobi for paired validation
         uses: actions/checkout@v7
         with:
-          repository: shinobi-dosho/stimela-ninja
+          repository: shinobi-dosho/sninja
           ref: ${{ inputs.ninja-ref || 'main' }}
           path: .work-cache/shinobi-candidate
 

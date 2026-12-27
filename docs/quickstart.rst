@@ -94,7 +94,7 @@ Use it in a recipe
 
 .. code-block:: console
 
-    $ ninja run myrecipe.py:recipe --ms data.ms --dryrun
+    $ sninja run myrecipe.py:recipe --ms data.ms --dryrun
 
 Save the Python snippet as ``myrecipe.py``. This reader leaves the input MS
 read-only and places reordered temporary data outside it. The ordinary
@@ -130,5 +130,5 @@ Where to next
 * :doc:`reference/experimental` -- the cabs whose upstream schema doesn't
   permit full support, and what that costs.
 * `shinobi's own quickstart
-  <https://stimela-ninja.readthedocs.io/en/latest/quickstart.html>`_ --
-  ``Recipe``, ``Cab``, backends, and ``ninja run``/``--dryrun`` in depth.
+  <https://sninja.readthedocs.io/en/latest/quickstart.html>`_ --
+  ``Recipe``, ``Cab``, backends, and ``sninja run``/``--dryrun`` in depth.

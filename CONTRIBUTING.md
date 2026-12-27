@@ -2,7 +2,7 @@
 
 Thanks for your interest in contributing! **dosho** ("a shinobi's tool
 bag") is the native cab repository for
-[shinobi](https://github.com/shinobi-dosho/stimela-ninja) (Stimela Ninja).
+[shinobi](https://github.com/shinobi-dosho/sninja) (Stimela Ninja).
 It's early software, so the most valuable contributions right now are new tool ports, bug reports, focused fixes, tests,
 documentation, and feedback on the design.
 
