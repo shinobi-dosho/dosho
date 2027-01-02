@@ -585,3 +585,31 @@ def test_optional_msv4_retains_its_dataset_declaration():
     )
     assert dataset_declarations(cab.inputs_model)["ms"].kind is DatasetKind.MEASUREMENT_SET_V4
     assert "ms" in path_fields(cab.inputs_model)
+
+
+def test_adapter_preserves_or_refuses_scientific_contract():
+    import runpy
+    from pathlib import Path
+
+    from shinobi.cabs import adapt_definition
+
+    factories = runpy.run_path(
+        str(Path(__file__).resolve().parents[1] / "examples/arraypact_cabs.py")
+    )
+    for make in ("writer", "reader", "ms_reader"):
+        spec = factories[make]()
+        if "scientific_contracts" not in Cab.model_fields:
+            with pytest.raises(CabLoadError, match="requires an executor supporting version 1"):
+                adapt_definition(spec)
+            continue
+        (contract,) = adapt_definition(spec).scientific_contracts
+        (original,) = spec.document["scientific_contracts"]
+        assert contract.bundle == original["bundle"]
+        assert contract.phase == original["phase"]
+        for member, port in original["ports"].items():
+            assert all(getattr(contract.ports[member], key) == value for key, value in port.items())
+    if "scientific_contracts" in Cab.model_fields:
+        first = adapt_definition(factories["writer"]())
+        changed = adapt_definition(factories["writer"](frame="BARY"))
+        assert changed.scientific_contracts != first.scientific_contracts
+        assert changed.fits_accesses == first.fits_accesses

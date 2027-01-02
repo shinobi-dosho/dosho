@@ -12,6 +12,8 @@ from typing import Annotated, Any, Literal, Union, get_args, get_origin
 
 import yaml
 
+from dosho._scientific import require_scientific_support
+
 from .compiled import (
     CabSpec,
     CompiledCab,
@@ -44,6 +46,13 @@ from .modelgen import (
 )
 from .policies import is_executable_flavour
 from .schema import Policies
+
+_FRAMEWORK_DECLARATIONS = (
+    "dataset_accesses",
+    "fits_accesses",
+    "derived_reads",
+    "scientific_contracts",
+)
 
 
 def load_file(
@@ -257,9 +266,23 @@ def parse_document(
 
 
 def compile_cab(
-    spec: CabSpec, *, type_bindings: Mapping[str, TypeBinding] | None = None
+    spec: CabSpec,
+    *,
+    type_bindings: Mapping[str, TypeBinding] | None = None,
+    scientific_contracts_version: int | None = None,
 ) -> CompiledCab:
-    """Compile parameter models with explicit caller-supplied dtype bindings."""
+    """Compile parameter models with the consuming adapter's capabilities.
+
+    An adapter enforcing scientific requirements must request version 1;
+    otherwise compiling a cab with those requirements fails before execution.
+    """
+    if "scientific_contracts" in spec.document:
+        try:
+            require_scientific_support(
+                spec.document["scientific_contracts"], scientific_contracts_version
+            )
+        except ValueError as exc:
+            raise CabLoadError(f"cab {spec.name!r}: {exc}") from exc
     try:
         return _build_cab(spec.name, spec.document, {}, spec.images, type_bindings=type_bindings)
     except DtypeError as exc:
@@ -378,11 +401,7 @@ def _build_cab(
         # pattern was written to match, and the pattern silently does nothing.
         inputs_model=inputs_model,
         outputs_model=outputs_model,
-        framework_declarations={
-            key: spec[key]
-            for key in ("dataset_accesses", "fits_accesses", "derived_reads")
-            if key in spec
-        },
+        framework_declarations={key: spec[key] for key in _FRAMEWORK_DECLARATIONS if key in spec},
         field_meta=merged_meta,
         input_mutability=input_mutability,
         input_patterns=input_patterns,
@@ -589,9 +608,14 @@ def _check_static(spec: CabSpec) -> list[tuple[str, str]]:
     _refuse_argv_null_items(
         spec.name, header, inputs_model, merge_field_meta(input_metas, checked["outputs"][1])
     )
-    for key in ("dataset_accesses", "fits_accesses", "derived_reads"):
+    for key in _FRAMEWORK_DECLARATIONS:
         if key in document:
-            deferred.append((key, "framework access declaration"))
+            reason = (
+                "ArrayPact scientific contract"
+                if key == "scientific_contracts"
+                else "framework access declaration"
+            )
+            deferred.append((key, reason))
     return deferred
 
 
@@ -878,9 +902,7 @@ def describe_cab(spec: CabSpec):
             spec.document.get("output_patterns"), cab=spec.name, key="output_patterns"
         ),
         framework_declarations={
-            key: spec.document[key]
-            for key in ("dataset_accesses", "fits_accesses", "derived_reads")
-            if key in spec.document
+            key: spec.document[key] for key in _FRAMEWORK_DECLARATIONS if key in spec.document
         },
     )
 

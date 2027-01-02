@@ -7,7 +7,11 @@ from __future__ import annotations
 
 from typing import Any
 
+from pydantic import JsonValue, TypeAdapter
+
 from .validation.schema import ParamMeta, ParamPattern, Policies
+
+_DECLARATIONS = TypeAdapter(list[dict[str, JsonValue]])
 
 FieldSpec = tuple[str, bool, Any] | tuple[str, bool, Any, ParamMeta]
 EXPERIMENTAL_CABS: dict[str, str] = {}
@@ -36,11 +40,14 @@ def _parameter(spec: FieldSpec) -> dict[str, Any]:
 def define_cab(
     name: str,
     command: str,
-    image: str,
+    image: str | None,
     fields: dict[str, FieldSpec],
     *,
     outputs=None,
     input_mutability=None,
+    dataset_accesses=None,
+    fits_accesses=None,
+    scientific_contracts=None,
     policies: Policies | None = None,
     input_patterns: list[ParamPattern] | None = None,
     output_patterns: list[ParamPattern] | None = None,
@@ -102,6 +109,14 @@ def define_cab(
         harvest=harvest or [],
         scratch=scratch or [],
     )
+    for key, value in (
+        ("dataset_accesses", dataset_accesses),
+        ("fits_accesses", fits_accesses),
+        ("scientific_contracts", scientific_contracts),
+    ):
+        if value is not None:
+            # Keep these declarations portable, even when a Python author supplied them.
+            document[key] = _DECLARATIONS.validate_python(value)
     # Python authors are trusted source, as are their typed defaults and
     # implicit values. Do not send those through the untrusted JSON parser.
     # Compilation still uses the identical parameter and metadata algorithms.
