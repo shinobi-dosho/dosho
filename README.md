@@ -16,7 +16,7 @@ You can [browse the tool catalogue](https://dosho.readthedocs.io/en/latest/refer
 without installing anything.
 
 To use the tools in a pipeline, install Stimela Ninja. It includes Dosho.
-You need Python 3.11 or newer:
+You need Python 3.12 or newer:
 
 ```bash
 pip install "sninja>=1.0.0b1"

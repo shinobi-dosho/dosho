@@ -158,7 +158,7 @@ CI builds with `-W`, so a warning is a failure.
    (e.g. "Closes #12").
 4. **CI must be green.** The independent `core` job tests catalogue/validation
    and lint without Shinobi. Every push to `main` and every PR also runs the
-   full paired suite on Python 3.11/3.12 against Shinobi `main`. The separate
+   full paired suite on Python 3.12/3.13 against Shinobi `main`. The separate
    docs job builds without Shinobi. Reusable and manually dispatched CI accept a `ninja-ref` override
    for a specific branch, tag, or commit. `publish.yml` reuses this complete
    CI workflow, so core tests, paired tests, and docs must pass before upload.

@@ -9,7 +9,7 @@ validation never imports Shinobi.
 
 The validation extra requires Pydantic 2.14 or newer, matching Shinobi's
 minimum for threaded generic product-family handoffs. Dosho's paired CI tests
-Python 3.11 and 3.12. Base catalogue access needs neither Pydantic nor Shinobi.
+Python 3.12 and 3.13. Base catalogue access needs neither Pydantic nor Shinobi.
 
 The public ``dosho.validation`` API exposes ``CabSpec``, ``CompiledCab``,
 ``build_document``, ``describe_cab``, ``parse_document``, ``compile_cab``,
@@ -131,7 +131,7 @@ Automatic paired CI
 
 Dosho's core job covers validation, catalogue/image metadata, CLI,
 publication authorization and version tests without Shinobi. Pushes to main
-and pull requests also run the full paired cab suite on Python 3.11/3.12.
+and pull requests also run the full paired cab suite on Python 3.12/3.13.
 The docs job builds from Dosho definitions without installing Shinobi.
 Reusable and manually dispatched CI default
 ``ninja-ref`` to ``main`` and accept an explicit branch, tag, or commit override.

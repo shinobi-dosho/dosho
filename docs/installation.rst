@@ -1,7 +1,7 @@
 Installation
 ============
 
-You need **Python 3.11 or newer** to install Dosho. If you only want to see
+You need **Python 3.12 or newer** to install Dosho. If you only want to see
 which tools are available, browse the :doc:`tool catalogue <reference/cabs>`
 without installing anything.
 
