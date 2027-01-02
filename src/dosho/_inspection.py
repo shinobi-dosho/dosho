@@ -27,7 +27,7 @@ def _schema_obj(definition: Any) -> Any:
     import inspect
     from types import SimpleNamespace
 
-    from dosho.validation import CabSpec, describe_cab
+    from dosho.validation import SCIENTIFIC_CONTRACT_VERSION, CabSpec, describe_cab
     from dosho.validation.pyfunc import (
         get_pystep_definition,
         inputs_model_from_signature,
@@ -36,7 +36,9 @@ def _schema_obj(definition: Any) -> Any:
 
     if isinstance(definition, CabSpec):
         return describe_cab(definition)
-    declaration = get_pystep_definition(definition)
+    declaration = get_pystep_definition(
+        definition, scientific_contracts_version=SCIENTIFIC_CONTRACT_VERSION
+    )
     if declaration is None:
         raise TypeError("catalogue entry is not a neutral definition")
     options = declaration.options

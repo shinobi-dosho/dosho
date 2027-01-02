@@ -1,5 +1,7 @@
 """Optional, framework-independent cab validation and argv formatting."""
 
+from dosho._scientific import SCIENTIFIC_CONTRACT_VERSION
+
 from .compiled import CabSpec, CompiledCab
 from .compiler import build_document, compile_cab, describe_cab, parse_document
 from .exceptions import UnsupportedFlavourError
@@ -10,6 +12,7 @@ from .schema import ParamMeta, ParamPattern, ParamSegment, Policies
 __all__ = [
     "FORMATTER_CONTRACT_VERSION",
     "SCHEMA_CONTRACT_VERSION",
+    "SCIENTIFIC_CONTRACT_VERSION",
     "CabSpec",
     "CompiledCab",
     "ParamMeta",

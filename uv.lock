@@ -41,6 +41,32 @@ wheels = [
 ]
 
 [[package]]
+name = "arraypact"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+    { name = "xarray" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/3c/36/9d6af6fbf490148ba87ecf28311f39d1f7e7736bd57e0858bbc52dfa8ca3/arraypact-0.1.0.tar.gz", hash = "sha256:8e7394a6722efe45882a4aba4a4751bb72aa9bfdbaa477b22c111cbc545a0ef1", size = 223809, upload-time = "2027-01-02T09:58:53.498Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/22/5c/097ec590022781f82a1d4aa1521bb962f231d7c5a08ae5cf7e59bf0532bf/arraypact-0.1.0-py3-none-any.whl", hash = "sha256:096268252c532157405bdca3fbc9cd660e7d8cba751e152398e502dec8c310c9", size = 73537, upload-time = "2027-01-02T09:58:52.338Z" },
+]
+
+[[package]]
+name = "arraypact-radio"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "arraypact" },
+    { name = "numpy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ce/cb/4a80c6f2ebead630b3833bf47b76643f922b14cf4c01efb4b7d168f14d35/arraypact_radio-0.1.0.tar.gz", hash = "sha256:cca7489ecd31364148afe25ae6f0d4bbfed48e9561bfd2103f6813539d5d4a97", size = 13746, upload-time = "2027-01-02T09:59:13.057Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e9/65/e4f3b0a67f012d2f051eeefd1f81ec4ec0209f2d4fa436ca806bce11074b/arraypact_radio-0.1.0-py3-none-any.whl", hash = "sha256:d2a4006f1ed123ee58011a1659c9c2c5efa6861a345914d6fbb2f64da1b943a7", size = 14487, upload-time = "2027-01-02T09:59:12.008Z" },
+]
+
+[[package]]
 name = "astropy"
 version = "8.0.1"
 source = { registry = "https://pypi.org/simple" }
@@ -242,6 +268,7 @@ validation = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "arraypact-radio" },
     { name = "astropy" },
     { name = "fitstoolz" },
     { name = "pytest" },
@@ -266,6 +293,7 @@ provides-extras = ["validation"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "arraypact-radio", specifier = "==0.1.0" },
     { name = "astropy", specifier = ">=7.2,<9" },
     { name = "fitstoolz", specifier = "==0.2.2" },
     { name = "pytest", specifier = ">=8.0" },

@@ -147,6 +147,53 @@ rescued into your workspace -- caches, logs, wisdom files. See
    without maintaining documents. It is simply not how this repository
    describes its own.
 
+Scientific requirements across ports
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A cab's ``scientific_contracts`` list declares what its tool may consume
+or publish. Each item names a ``phase`` (``input`` or ``output``), a
+``bundle`` containing the JSON object produced by ArrayPact's
+``Bundle.to_json()``, and ``ports`` binding each bundle member to a cab
+``field`` and a ``reader``. A bundle with one member describes a single
+port. A shared requirement in a multi-member bundle can also relate an
+output to an input reference.
+
+Use the ``fits`` reader for a FITS image and optionally select its zero-based
+``hdu`` index. The ``msv2`` reader accepts a zero-based ``spw`` row of
+SPECTRAL_WINDOW. Both selections default to zero. The ``xarray`` reader
+accepts an in-memory Dataset, declared as ``dtype: xarray.Dataset`` with
+``pass_to_command: false``. Keep the file access declarations alongside these
+requirements. The writer below needs a FITS write on the target and a read
+on the reference.
+
+``examples/arraypact_cabs.py`` defines three native cabs using public
+:func:`dosho.define_cab` and ArrayPact Radio. Generate the static catalogue
+document from a checkout and inspect it with Dosho:
+
+.. code-block:: console
+
+   uv sync --locked --extra validation --group dev
+   uv run --no-sync python examples/arraypact_cabs.py > channels.yaml
+   uv run --no-sync dosho validate channels.yaml
+
+The generated document points to the current interpreter and its companion
+``examples/arraypact_tool.py``. Generate it on the worker's shared paths
+when running on a cluster. Reading the generated document requires neither
+ArrayPact nor Shinobi. For execution, use a Shinobi adapter that declares
+support for version 1 of Dosho's scientific contract interface.
+
+Supply separate target and reference images with two ordered channels at
+100 and 101 MHz, in LSRK, on a linear FREQ axis referenced at pixel one.
+The writer increments the target pixels and returns the same FITS field.
+With ``shift_hz=10000``, it also moves the second centre to 101.01 MHz.
+Both writes exit successfully at the process level and log the file digest.
+The reader opens the resulting file and records its digest. The scientific
+bundle requires both images' ordered centres to agree in common units.
+Calling ``writer(frame="BARY")`` changes the required frame while preserving
+the target and reference access declarations. The MS reader compares the
+chosen spectral window to an in-memory Dataset with a ``nu`` coordinate,
+``units``, and ``observer="LSRK"``.
+
 Strict MeasurementSet contracts
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

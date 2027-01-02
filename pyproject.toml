@@ -35,6 +35,7 @@ dev = [
     "astropy>=7.2,<9",
     "python-casacore>=3.7,<4",
     "fitstoolz==0.2.2",
+    "arraypact-radio==0.1.0",
 ]
 # Documentation builds inspect definitions and Python signatures without Shinobi.
 docs = [

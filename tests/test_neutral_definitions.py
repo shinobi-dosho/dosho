@@ -231,3 +231,127 @@ def test_classic_ignores_shared_provider_options(tmp_path):
     )
     assert spec.name == "test"
     assert describe_cab(spec).image == "IMG"
+
+
+def test_scientific_cabs_round_trip_through_the_provider_document():
+    import json
+    import runpy
+
+    import arraypact as ap
+    import xarray as xr
+    from pydantic import InstanceOf
+
+    from dosho.validation import SCIENTIFIC_CONTRACT_VERSION, TypeBinding
+
+    examples = Path(__file__).resolve().parents[1] / "examples" / "arraypact_cabs.py"
+    factories = runpy.run_path(str(examples))
+    document = subprocess.check_output([sys.executable, str(examples)], text=True)
+    bindings = {
+        "fitsimage": TypeBinding(Path),
+        "msv2": TypeBinding(Path),
+        "xarray.dataset": TypeBinding(InstanceOf[xr.Dataset]),
+    }
+    reference = xr.Dataset(
+        coords={"nu": ("channel", [100.0, 101.0], {"units": "MHz", "observer": "LSRK"})}
+    )
+    mismatch = reference.assign_coords(nu=("channel", [100.0, 101.01], reference.nu.attrs))
+    for factory in ("writer", "reader", "ms_reader"):
+        authored = factories[factory]()
+        loaded = build_document("dosho-cab-v1", document, authored.name)
+        with pytest.raises(CabLoadError, match="requires an executor supporting version 1"):
+            compile_cab(loaded, type_bindings=bindings)
+        declarations = compile_cab(
+            loaded, type_bindings=bindings, scientific_contracts_version=SCIENTIFIC_CONTRACT_VERSION
+        ).framework_declarations
+        assert declarations == describe_cab(authored).framework_declarations
+        (contract,) = declarations["scientific_contracts"]
+        assert contract["phase"] == ("output" if factory == "writer" else "input")
+        if factory == "ms_reader":
+            assert contract["ports"]["observation"] == {"field": "ms", "reader": "msv2", "spw": 0}
+            assert contract["ports"]["reference"]["reader"] == "xarray"
+        bundle = ap.Bundle.from_json(json.dumps(contract["bundle"]))
+        assert (
+            bundle.match(observation=reference, reference=reference).check_coordinates().validation
+            == "valid"
+        )
+        report = bundle.match(observation=mismatch, reference=reference).check_coordinates()
+        assert report.validation == "invalid"
+        assert "ordered coordinates differ" in report.explain()
+
+        changed = factories[factory](frame="BARY")
+        changed_data = describe_cab(changed).framework_declarations
+        assert changed_data["fits_accesses"] == declarations["fits_accesses"]
+        assert changed_data.get("dataset_accesses") == declarations.get("dataset_accesses")
+        (changed_contract,) = changed_data["scientific_contracts"]
+        assert changed_contract["ports"] == contract["ports"]
+        changed_bundle = ap.Bundle.from_json(json.dumps(changed_contract["bundle"]))
+        assert (
+            changed_bundle.match(observation=reference, reference=reference).validation == "invalid"
+        )
+
+
+def test_scientific_pystep_refuses_unaware_adapter():
+    from dosho.validation import SCIENTIFIC_CONTRACT_VERSION
+    from dosho.validation.pyfunc import get_pystep_definition
+
+    contracts = [{"phase": "input", "ports": {}, "bundle": {}}]
+
+    @dosho.pystep(scientific_contracts=contracts)
+    def read() -> None:
+        raise AssertionError("inspecting a declaration ran the tool")
+
+    with pytest.raises(ValueError, match="requires an executor supporting version 1"):
+        get_pystep_definition(read)
+    marked = get_pystep_definition(read, scientific_contracts_version=SCIENTIFIC_CONTRACT_VERSION)
+    assert marked.options["scientific_contracts"] == contracts
+
+
+def test_example_native_writer_and_downstream_checksum(tmp_path):
+    import hashlib
+    import json
+    import runpy
+
+    import numpy as np
+    from astropy.io import fits
+
+    from dosho.validation import TypeBinding, build_argv
+
+    examples = Path(__file__).resolve().parents[1] / "examples" / "arraypact_cabs.py"
+    factories = runpy.run_path(str(examples))
+    target, reference, report = (
+        tmp_path / name for name in ("two channels.fits", "ref.fits", "report")
+    )
+    hdu = fits.PrimaryHDU(np.zeros((2, 2), dtype="float32"))
+    for key, value in {
+        "CTYPE2": "FREQ",
+        "CUNIT2": "MHz",
+        "CRPIX2": 1,
+        "CDELT2": 1,
+        "CRVAL2": 100,
+        "SPECSYS": "LSRK",
+    }.items():
+        hdu.header[key] = value
+    hdu.writeto(target)
+    hdu.writeto(reference)
+
+    def run(factory, **params):
+        spec = factories[factory]()
+        compiled = compile_cab(
+            spec, type_bindings={"fitsimage": TypeBinding(Path)}, scientific_contracts_version=1
+        )
+        params = compiled.inputs_model(file=target, reference=reference, **params).model_dump()
+        return json.loads(subprocess.check_output(build_argv(compiled, params)))
+
+    good = run("writer")
+    assert (fits.getdata(target) == 1).all()
+    assert fits.getheader(target)["CDELT2"] == 1
+    observed = run("reader", report=report)
+    assert json.loads(report.read_text()) == observed
+    assert (
+        good["file_sha256"]
+        == observed["file_sha256"]
+        == hashlib.sha256(target.read_bytes()).hexdigest()
+    )
+    bad = run("writer", shift_hz=10_000.0)
+    assert fits.getheader(target)["CDELT2"] == 1.01
+    assert bad["file_sha256"] != good["file_sha256"]

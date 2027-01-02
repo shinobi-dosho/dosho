@@ -223,6 +223,7 @@ def dtype_to_type(dtype: str, *, type_bindings: Mapping[str, TypeBinding] | None
         "fitstable",
         "directorybundle",
         "msv4",
+        "xarray.dataset",
     } or lower.startswith("productfamily["):
         raise _UnboundFrameworkDtype(f"{dtype} requires an explicit framework dtype binding")
     if lower.startswith("list:"):
