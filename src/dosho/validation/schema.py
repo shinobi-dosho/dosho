@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from typing import Any, Generic, TypeVar
+from typing import Any
 
 from pydantic import BaseModel, Field, PrivateAttr, model_validator
 
@@ -216,10 +216,7 @@ class Policies(BaseModel):
         return f"{self.prefix}{name}"
 
 
-MetaT = TypeVar("MetaT", bound=ParamMeta)
-
-
-class ParamSegment(BaseModel, Generic[MetaT]):
+class ParamSegment[MetaT: ParamMeta](BaseModel):
     """One level of a dotted/dashed dynamic-parameter name. A "shape"
     segment carries only `regex` -- soft validation, no metadata, for a
     level whose actual values can't be enumerated at cab-authoring time
@@ -238,7 +235,7 @@ class ParamSegment(BaseModel, Generic[MetaT]):
         return self
 
 
-class ParamPattern(BaseModel, Generic[MetaT]):
+class ParamPattern[MetaT: ParamMeta](BaseModel):
     """A family of inputs whose names are `<segment><separator><segment>...`,
     e.g. QuartiCal's `K.type`/`G.time_interval` or cubical's `g1-solvable`/
     `g-time-int`. Matched as one anchored regex assembled from `segments`:
@@ -313,7 +310,9 @@ def parameter_name(field_meta: dict[str, ParamMeta], field: str) -> str:
     return (meta.nom_de_guerre if meta else None) or field
 
 
-def match_patterns(patterns: list[ParamPattern[MetaT]], name: str) -> MetaT | None:
+def match_patterns[MetaT: ParamMeta](
+    patterns: list[ParamPattern[MetaT]], name: str
+) -> MetaT | None:
     """Return metadata from the first matching pattern, in declaration order."""
     for pattern in patterns:
         if (meta := pattern.matches(name)) is not None:

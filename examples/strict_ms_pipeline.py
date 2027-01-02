@@ -1,6 +1,6 @@
 """A small strict MSv2 simulation, flagging and imaging recipe.
 
-Run with a Python 3.11 driver and the pinned Docker images. Every MS port,
+Run with a Python 3.12 driver and the pinned Docker images. Every MS port,
 including the custom Python reader, carries an MSv2 access contract.
 """
 

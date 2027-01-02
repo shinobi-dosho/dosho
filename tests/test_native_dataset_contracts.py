@@ -1,12 +1,11 @@
 """Opt-in Docker conformance for the strict MSv2 annotation example.
 
-Set DOSHO_NATIVE_DATASET_CONTRACTS=1 and use a Python 3.11 driver with
+Set DOSHO_NATIVE_DATASET_CONTRACTS=1 and use a Python 3.12 driver with
 python-casacore/numpy installed. All Measurement Sets are created here.
 """
 
 import os
 import runpy
-import sys
 from pathlib import Path
 
 import pytest
@@ -25,8 +24,6 @@ pytestmark = pytest.mark.skipif(
 
 @pytest.fixture
 def native_workspace(tmp_path, monkeypatch):
-    if sys.version_info[:2] != (3, 11):
-        pytest.fail("native container pysteps require the qualified Python 3.11 driver")
     pytest.importorskip("casacore.tables")
     pytest.importorskip("numpy")
     monkeypatch.chdir(tmp_path)

@@ -23,7 +23,7 @@ COMMAND = "/build-images"
 ROLES = {"admin", "maintain"}  # org owners report as "admin"
 CI_PATH = ".github/workflows/ci.yml"
 # CI's own jobs must have run, so a PR cannot pass by renaming or dropping them.
-CI_JOBS = ("core (3.11)", "core (3.12)", "test (3.11)", "test (3.12)", "docs")
+CI_JOBS = ("core (3.12)", "core (3.13)", "test (3.12)", "test (3.13)", "docs")
 # A pull_request CI run uses the PR's own workflows and the scripts they call,
 # so a PR that changes them could make its own CI pass trivially.
 PROTECTED = ".github/"

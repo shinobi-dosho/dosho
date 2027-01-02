@@ -180,7 +180,7 @@ parallactic-angle conversion are checked on both platforms.
 Run the example
 ---------------
 
-Use a Python 3.11 driver and install Shinobi with its MS and FITS inspectors::
+Use a Python 3.12 driver and install Shinobi with its MS and FITS inspectors::
 
     pip install "sninja[ms,fits]>=1.0.0b1"
 
